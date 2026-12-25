@@ -1,14 +1,15 @@
 // Small things for whoever is here: someone who comes from the app, and someone who is not on a Mac.
 
-const VERSION = '1.3.0'
+// The newest version is the one on the download button.
+const NEWEST = document.querySelector('#download [data-download]').textContent.match(/\d+(\.\d+)+/)[0]
 
 // The app sends people here to look for a newer version, and says which one they have.
 const have = new URLSearchParams(location.search).get('have')
 if (have && /^\d+(\.\d+){1,3}$/.test(have)) {
-  const order = have.localeCompare(VERSION, undefined, { numeric: true })
+  const order = have.localeCompare(NEWEST, undefined, { numeric: true })
   const line = document.querySelector('#have')
   line.hidden = false
-  line.textContent = order < 0 ? `You have version ${have}. ${VERSION} is newer.` : `You have version ${have}, which is the newest there is.`
+  line.textContent = order < 0 ? `You have version ${have}. ${NEWEST} is newer.` : `You have version ${have}, which is the newest there is.`
 }
 
 // Crossfade needs a Mac. On anything else the page offers to send itself there.
