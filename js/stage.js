@@ -30,35 +30,18 @@ void main() {
   o = kind == 0 ? texture(tex, mix(uv.xy, uv.zw, p / box.zw), bias) * a : vec4(tint.rgb * tint.a, tint.a) * a;
 }`
 
-/** The film as light on a wall: out of focus with no hard edge at first, sharp and solid in the end. */
-const LIGHT = `#version 300 es
+/** The name of the app over the whole screen: one clip in its letters, and another around them. */
+const NAME = `#version 300 es
 precision highp float;
 in vec2 p; out vec4 o;
-uniform vec4 box, uv, clip; uniform float radius, px, focus, power, far; uniform sampler2D tex;
-${ROUND}
-vec3 soften(vec2 q, float lod) {
-  if (lod < 0.05) return textureLod(tex, q, 0.0).rgb;
-  vec2 h = 0.9 * exp2(lod) / vec2(textureSize(tex, 0));
-  vec3 c = vec3(0.0); float n = 0.0;
-  for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
-    vec2 d = vec2(float(i), float(j));
-    float w = exp(-dot(d, d) * 0.3);
-    c += textureLod(tex, clamp(q + d * h, 0.001, 0.999), lod).rgb * w; n += w;
-  }
-  return c / n;
-}
+uniform vec4 box, area, uv; uniform float k, lit; uniform sampler2D inside, around, mask;
 void main() {
-  vec2 q = p / box.zw;
-  float loose = 1.0 - focus;
-  vec2 edge = vec2(0.3, 0.42) * loose;
-  vec2 e = loose > 0.001 ? smoothstep(vec2(0.0), edge, q) * smoothstep(vec2(0.0), edge, 1.0 - q) : vec2(1.0);
-  float hard = clamp(0.5 - rounded(p - box.zw * 0.5, box.zw * 0.5, radius) / px, 0.0, 1.0);
-  float m = e.x * e.y * hard;
-  if (clip.z > 0.0) m *= clamp(0.5 - rounded(box.xy + p - clip.xy - clip.zw * 0.5, clip.zw * 0.5, 0.0) / px, 0.0, 1.0);
-  vec3 c = soften(mix(uv.xy, uv.zw, q), loose * far);
-  // Light brightens what it falls on; a sharp picture covers it.
-  c *= mix(power, 1.0, focus);
-  o = vec4(c * m, m * mix(max(max(c.r, c.g), c.b), 1.0, smoothstep(0.35, 1.0, focus)));
+  vec2 q = mix(uv.xy, uv.zw, p / box.zw), m = (p - area.xy) / area.zw;
+  float a = m == clamp(m, 0.0, 1.0) ? textureLod(mask, m, 0.0).a : 0.0;
+  vec3 film = texture(inside, q).rgb;
+  // The one around is kept dark, so that the letters stand out.
+  vec3 back = mix(texture(around, q).rgb * 0.34 * lit, film, k);
+  o = vec4(mix(back, mix(vec3(0.945, 0.949, 0.957), film, lit), a), 1.0);
 }`
 
 const EVEN = [1, 1]
@@ -129,7 +112,7 @@ export class Stage {
     gl.enableVertexAttribArray(0)
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
     this.piece = program(gl, QUAD, PIECE, 'The window')
-    this.light = program(gl, QUAD, LIGHT, 'The light')
+    this.sign = program(gl, QUAD, NAME, 'The name')
     this.sheets = new Map()
     this.cam = { s: 1, x: 0, y: 0 }
     this.clip = null
@@ -212,11 +195,27 @@ export class Stage {
     this.draw(this.piece, [x, y + down * s, w, h], { kind: 2, tint: [0.01, 0.012, 0.02, 1], radius: radius * s, soft: soft * s, alpha }, soft * s)
   }
 
-  /** The film's picture as light. `focus` 0 is a glow on the wall and 1 a picture on a screen. */
-  glow(tex, box, { focus = 0, power = 0.62, far = 4.2, radius = 0, uv = [0, 1, 1, 0], flat = false } = {}) {
-    if (power <= 0.002) return
-    const s = flat ? 1 : this.cam.s
-    this.draw(this.light, flat ? box : this.put(box), { tex: { tex }, uv, focus, power, far, radius: radius * s })
+  /** Takes a title over from the page, with every letter in the place where the browser has put it. */
+  spell(letters, font) {
+    const { dpr } = this
+    const [left, top] = ['left', 'top'].map((side) => Math.floor((Math.min(...letters.map((l) => l[side])) - 12) * dpr) / dpr)
+    const [right, bottom] = ['right', 'bottom'].map((side) => Math.max(...letters.map((l) => l[side])) + 12)
+    const s = this.paint('name', right - left, bottom - top, dpr, (c) => {
+      c.font = font
+      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = c.measureText('x')
+      for (const l of letters) c.fillText(l.text, l.left - left, (l.top + l.bottom + up - down) / 2 - top)
+    })
+    s.area = [left, top, s.w / dpr, s.h / dpr]
+  }
+
+  /** `k` is how far the clip around the letters has turned into the one in them. */
+  name(inside, around, { k, lit, uv }) {
+    const { gl, w, h } = this
+    const { tex: mask, area } = this.sheets.get('name')
+    const there = inside && around
+    this.back()
+    this.sign.use().set({ view: [w, h], box: [0, 0, w, h], pad: 0, area, uv, mask: { tex: mask }, inside: { tex: inside ?? mask }, around: { tex: around ?? mask }, k: there ? k : 0, lit: there ? lit : 0 })
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
 
   /** Nothing drawn inside `job` goes over the edges of this box. */
@@ -234,6 +233,7 @@ export class Stage {
     c.scale(k, k)
     draw(c)
     const s = { tex: null, own: true, fade: 1 }
+    this.gl.deleteTexture(this.sheets.get(name)?.tex ?? null)
     this.keep(s, sheet)
     this.sheets.set(name, s)
     return s

@@ -547,7 +547,8 @@ export function moon(c, x, y, r, day) {
     c.fillStyle = halo
     c.fillRect(x - r * 2.3, y - r * 2.3, r * 4.6, r * 4.6)
   }
-  const n = Math.round(r * 2 * zoom(c))
+  // Every point of it is a sum of its own, so there are only as many as it takes.
+  const n = Math.min(320, Math.round(r * 2 * zoom(c)))
   const sheet = new OffscreenCanvas(n, n)
   const p = sheet.getContext('2d')
   const img = p.createImageData(n, n)
@@ -563,17 +564,19 @@ export function moon(c, x, y, r, day) {
     // Wrapped round a ball, so marks crowd together near the edge.
     const k = 1 + 0.55 * d * d
     const [a, b] = [u * k * 2.1 + 3.1, v * k * 2.1 + 7.7]
-    const seas = f(a, b) * 0.56 + f(a * 2.1, b * 2.1) * 0.27 + f(a * 4.4, b * 4.4) * 0.12 + f(a * 9, b * 9) * 0.05
+    const fine = f(a * 9, b * 9)
+    const seas = f(a, b) * 0.56 + f(a * 2.1, b * 2.1) * 0.27 + f(a * 4.4, b * 4.4) * 0.12 + fine * 0.05
     const dark = Math.min(1, Math.max(0, (seas - 0.46) / 0.13))
-    let lit = 0.98 - dark * 0.27 + (f(a * 9, b * 9) - 0.5) * 0.06 + (f(a * 23, b * 23) - 0.5) * 0.03
+    let lit = 0.98 - dark * 0.27 + (fine - 0.5) * 0.06 + (f(a * 23, b * 23) - 0.5) * 0.03
     for (const q of craters) {
+      if (Math.abs(u - q.x) > q.r * 1.5 || Math.abs(v - q.y) > q.r * 1.5) continue
       const e = Math.hypot(u - q.x, v - q.y) / q.r
       if (e < 1.5) lit += e < 0.9 ? -0.025 : 0.05 * Math.max(0, 1 - Math.abs(e - 1.05) * 2.4)
     }
     const ray = Math.hypot(u + 0.12, v - 0.68)
     lit += 0.12 * Math.exp(-ray * 3.2) * (0.55 + 0.45 * Math.sin(Math.atan2(v - 0.68, u + 0.12) * 13))
     lit *= 1 - 0.32 * d ** 5
-    const edge = Math.min(1, (1 - d) * r * zoom(c) * 0.8)
+    const edge = Math.min(1, ((1 - d) * n) / 2.5)
     const at = (j * n + i) * 4
     const shade = Math.min(1, Math.max(0, lit))
     img.data[at] = day ? 255 : 255 * shade

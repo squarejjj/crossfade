@@ -1,7 +1,7 @@
 // What the stage shows at every moment of the page. Scrolling moves one number, `t`, through the seconds in
 // parts.js, and everything here follows from it, so it runs backwards just as well.
 
-import { Scope, SHAPES, taken, Wave } from './marks.js'
+import { Scope, SHAPES, Wave } from './marks.js'
 import { AT, between, clamp, ease, go, mix, mixBox, out, ramp, smooth } from './parts.js'
 import { PANES, PLACES, WINDOW } from './shots.js'
 import { colour } from './stage.js'
@@ -22,55 +22,62 @@ const ui = (name) => `ui/${name}.webp`
 
 // ---- Where the camera looks --------------------------------------------------------------
 
-const START = AT.start, OPEN = AT.window, CUT = AT.cutting, ASK = AT['co-editor'], TRANS = AT.transitions, WALL = AT.graphics
-const COLOUR = AT.colour, SOUND = AT.sound, SCRIPT = AT.script, TUBE = AT.youtube, YOURS = AT.yours, SEASONS = AT.seasons, GET = AT.download
+const CUT = AT.cutting, ASK = AT['co-editor'], TRANS = AT.transitions, WALL = AT.graphics, COLOUR = AT.colour, SOUND = AT.sound
+const SCRIPT = AT.script, TUBE = AT.youtube, YOURS = AT.yours, SEASONS = AT.seasons, GET = AT.download
+/** The clip around the name fades into the one in its letters, and then the window comes together around that. */
+const FADE = [0.5, 1.9]
+const OPEN = 2.1
 
 const BIG = PANES.trans.picture
 const GAP = 26
-/** This many tiles side by side, and a view that starts this far above the sign. Up and down there is always another one. */
+/** This many tiles side by side, and a view that starts this far before and above the sign. Up and down there is always another one. */
 const wallOf = (cols, rows, from, above) => [BIG[0] - from * (BIG[2] + GAP) - GAP, BIG[1] - above * (BIG[3] + GAP), cols * (BIG[2] + GAP) + GAP, rows * (BIG[3] + GAP)]
 
-/** A part of the window, and the part of the screen it should fill. On a narrow screen both are different. */
+/**
+ * A part of the window, and the part of the screen it should fill. A narrow screen gets a closer view of most things.
+ * With a 0 at the end the room that is left over goes to the right.
+ */
 const POSES = {
-  all: { wide: [WHOLE, 'right'], tall: [WHOLE, 'top'] },
-  timeline: { wide: [[146, 172, 1020, 660], 'right'], tall: [[300, 158, 560, 700], 'top'] },
-  typing: { wide: [[640, 430, 872, 515], 'right'], tall: [[1156, 690, 356, 262], 'top'] },
-  steps: { wide: [[326, 84, 1186, 861], 'right'], tall: [[1156, 80, 356, 330], 'top'] },
-  result: { wide: [[326, 84, 1186, 861], 'right'], tall: [[196, 150, 660, 790], 'top'] },
-  full: { wide: [BIG, 'cover'], tall: [BIG, 'topcover'] },
-  sign: { wide: [BIG, 'leftcover'], tall: [[BIG[0] + BIG[2] * 0.19, BIG[1] + BIG[3] * 0.18, BIG[2] * 0.62, BIG[3] * 0.62], 'topfit'] },
-  wall: { wide: [wallOf(3, 3, 1, 1), 'free'], tall: [wallOf(2, 3, 0, 1), 'topfit'] },
-  graded: { wide: [PANES.colour.picture, 'cover'], tall: [PANES.colour.picture, 'topcover'] },
-  grading: { wide: [[6, 82, 1206, 700], 'left'], tall: [[320, 120, 892, 420], 'top'] },
-  level: { wide: [WHOLE, 'whole'], tall: [[150, 640, 760, 290], 'top'] },
-  mix: { wide: [[836, 372, 676, 573], 'right'], tall: [[1112, 505, 400, 440], 'top'] },
-  page: { wide: [[6, 82, 1206, 700], 'right'], tall: [[0, 80, 700, 860], 'top'] },
-  booth: { wide: [[176, 120, 1110, 700], 'right'], tall: [[176, 160, 1090, 660], 'top'] },
-  tube: { wide: [[0, 84, 1212, 861], 'left'], tall: [[0, 84, 570, 520], 'top'] },
-  drop: { wide: [[0, 84, 1212, 861], 'left'], tall: [[700, 500, 800, 445], 'top'] },
-  home: { wide: [[56, 400, 1392, 506], 'low'], tall: [[402, 398, 698, 516], 'shelf'] }
+  start: { wide: [WHOLE, 'mid'], tall: [[306, 84, 566, 861], 'mid'] },
+  timeline: { wide: [[146, 172, 1020, 660], 'mid'], tall: [[306, 160, 566, 700], 'mid'] },
+  typing: { wide: [[989, 665, 696, 371], 'mid'], tall: [[1166, 560, 340, 385], 'mid'] },
+  steps: { wide: [WHOLE, 'mid'], tall: [[1166, 80, 346, 560], 'mid'] },
+  result: { wide: [WHOLE, 'mid'], tall: [[250, 150, 620, 790], 'mid'] },
+  full: { wide: [BIG, 'cover'], tall: [BIG, 'cover'] },
+  sign: { wide: [BIG, 'cover'], tall: [[BIG[0] + BIG[2] * 0.2, BIG[1] + BIG[3] * 0.2, BIG[2] * 0.6, BIG[3] * 0.6], 'mid'] },
+  wall: { wide: [wallOf(4, 4, 1, 1), 'cover'], tall: [wallOf(2, 7, 0, 3), 'cover'] },
+  graded: { wide: [PANES.colour.picture, 'cover'], tall: [PANES.colour.picture, 'cover'] },
+  grading: { wide: [[318, 88, 894, 476], 'mid'], tall: [PANES.colour.picture, 'cover'] },
+  level: { wide: [[6, 215, 1506, 730], 'mid'], tall: [[150, 440, 720, 500], 'mid'] },
+  mix: { wide: [[6, 215, 1506, 730], 'mid'], tall: [[1112, 505, 400, 440], 'mid'] },
+  page: { wide: [[6, 82, 1206, 700], 'mid'], tall: [[0, 80, 700, 860], 'mid'] },
+  booth: { wide: [[176, 165, 1110, 780], 'mid'], tall: [[416, 150, 680, 795], 'mid'] },
+  tube: { wide: [[0, 84, 866, 540], 'mid', 0], tall: [[0, 84, 572, 520], 'mid'] },
+  drop: { wide: [[0, 84, 1512, 861], 'mid'], tall: [[812, 480, 700, 465], 'mid'] },
+  all: { wide: [WHOLE, 'mid'], tall: [WHOLE, 'mid'] },
+  home: { wide: [[56, 400, 1392, 506], 'low'], tall: [[402, 398, 698, 516], 'low'] }
 }
 
 /** The camera rests at each of these from the first second to the second one, and travels in between. */
 const SHOTS = [
-  [START, OPEN + 5.2, 'all'],
-  [CUT + 1.3, ASK - 0.1, 'timeline'],
+  [0, CUT - 0.1, 'start'],
+  [CUT + 1.2, ASK - 0.1, 'timeline'],
   [ASK + 0.9, ASK + 3.2, 'typing'],
-  [ASK + 4, ASK + 5.4, 'steps'],
-  [ASK + 6.2, TRANS + 0.1, 'result'],
+  [ASK + 4, ASK + 5.2, 'steps'],
+  [ASK + 6, TRANS + 0.1, 'result'],
   [TRANS + 1.7, WALL - 0.6, 'full'],
-  [WALL + 0.7, WALL + 2.7, 'sign'],
-  [WALL + 4.3, WALL + 6.7, 'wall'],
+  [WALL + 0.4, WALL + 2.5, 'sign'],
+  [WALL + 4.2, WALL + 6.8, 'wall'],
   [COLOUR + 0.3, COLOUR + 0.3, 'full'],
   [COLOUR + 0.3, COLOUR + 0.35, 'graded'],
   [COLOUR + 1.5, SOUND - 0.3, 'grading'],
-  [SOUND + 1.1, SOUND + 5.5, 'level'],
-  [SOUND + 6.5, SCRIPT - 0.3, 'mix'],
+  [SOUND + 1.1, SOUND + 5.3, 'level'],
+  [SOUND + 6.2, SCRIPT - 0.3, 'mix'],
   [SCRIPT + 0.9, SCRIPT + 1.3, 'page'],
   [SCRIPT + 2.1, TUBE - 0.4, 'booth'],
   [TUBE + 0.7, TUBE + 2.1, 'tube'],
   [TUBE + 3, YOURS - 0.3, 'drop'],
-  [YOURS + 0.9, Infinity, 'all']
+  [YOURS + 0.8, Infinity, 'all']
 ]
 
 /** Looks of the window. Each one has turned into the next between these two seconds. */
@@ -78,19 +85,17 @@ const LOOKS = [
   ['cut', TRANS + 0.05, TRANS + 1.3, 'trans'],
   ['trans', COLOUR, COLOUR, 'colour'],
   ['colour', SOUND - 0.2, SOUND + 1.05, 'level'],
-  ['level', SOUND + 5.7, SOUND + 6.3, 'mix'],
+  ['level', SOUND + 5.4, SOUND + 6, 'mix'],
   ['mix', SCRIPT - 0.2, SCRIPT + 0.9, 'script'],
   ['script', SCRIPT + 3, SCRIPT + 3, 'yt0'],
   ['yt0', TUBE + 3, TUBE + 3.45, 'yt1'],
-  ['yt1', YOURS - 0.2, YOURS + 0.95, 'classic'],
+  ['yt1', YOURS - 0.2, YOURS + 0.85, 'classic'],
   ['classic', YOURS + 1.5, YOURS + 2.1, 'columns'],
   ['columns', YOURS + 2.5, YOURS + 3.1, 'bench'],
   ['bench', YOURS + 3.5, YOURS + 4.1, 'upright'],
   ['upright', YOURS + 4.5, YOURS + 5.1, 'mirror'],
-  ['mirror', YOURS + 5.5, YOURS + 6.1, 'list'],
-  ['list', YOURS + 6.6, YOURS + 7.3, 'begin']
+  ['mirror', YOURS + 5.5, YOURS + 6.1, 'list']
 ]
-const LAYOUTS = ['classic', 'columns', 'bench', 'upright', 'mirror', 'list', 'begin']
 
 // ---- The film being edited ---------------------------------------------------------------
 
@@ -112,7 +117,7 @@ function frameAt(t, closed = false) {
 const SHOW = [
   ['page', 'harbour', 'nora'], ['cube', 'nora', 'desk'], ['ink', 'desk', 'dance'], ['light-leak', 'dance', 'city'], ['hexagons', 'city', 'harbour'], ['swirl', 'harbour', 'nora']
 ]
-const SHOW_FROM = TRANS + 1.9
+const SHOW_FROM = TRANS + 1.8
 const SHOW_EACH = (WALL - 0.3 - SHOW_FROM) / SHOW.length
 
 /** Sixteen tiles: a moving background each, and what stands on it. The neon sign has the second place in the second row. */
@@ -129,7 +134,31 @@ const LOOK_EACH = (SOUND - 0.5 - LOOK_FROM) / (LOOKS_SHOWN.length - 1)
 
 const SEASON_LIST = ['christmas', 'newyear', 'lunar', 'valentine', 'blossom', 'summer', 'harvest', 'halloween']
 const SEASON_FROM = SEASONS + 1.3
-const SEASON_EACH = (GET - 0.8 - SEASON_FROM) / SEASON_LIST.length
+const SEASON_EACH = (GET - SEASON_FROM) / SEASON_LIST.length
+
+/** The script again, with lines short enough for a narrow screen. */
+const COLUMN = (() => {
+  const { words, heads } = PLACES.booth
+  const [left, wide, space, line, part] = [446, 620, 12, 85.8, 84.8]
+  const lines = { words: [], heads: [] }
+  let [x, y] = [left, words[0][2]]
+  const put = (list, [text, , , w, h], down = 0) => {
+    if (x > left && x + w > left + wide) [x, y] = [left, y + line]
+    list.push([text, x, y + down, w, h])
+    x += w + space
+  }
+  // Every heading stands above the first word of its part. The last one is a note after all the words.
+  const starts = heads.map((h) => words.findIndex((w) => w[2] > h[2] && w[2] < h[2] + 60))
+  for (const [i, word] of words.entries()) {
+    const part0 = starts.indexOf(i)
+    if (part0 > 0) [x, y] = [left, y + line + part]
+    put(lines.words, word)
+    if (part0 >= 0) lines.heads.push([heads[part0][0], left, y + heads[part0][2] - word[2], wide, heads[part0][4]])
+  }
+  const note = heads.at(-1)
+  put(lines.heads, note, note[2] - words.at(-1)[2])
+  return lines
+})()
 
 // ---- How the window comes apart -----------------------------------------------------------
 
@@ -146,8 +175,8 @@ export class Tour {
     this.scope = new Scope(stage)
     this.wave = new Wave(stage, PLACES.song)
     /** What the visitor points at or has chosen. It goes before what the page would show. */
-    this.hand = { transition: null, filter: null, shape: null, look: null, season: null, mouse: null }
-    /** What is on show, for the words beside the stage. */
+    this.hand = { transition: null, filter: null, shape: null, mouse: null }
+    /** What is on show, for the words under it. */
     this.now = {}
     this.wall = null
     this.turn = 0
@@ -161,44 +190,27 @@ export class Tour {
 
   // ---- The screen -----------------------------------------------------------------------
 
-  /** `copy` is where the column of words starts and ends when it stands on the left. */
-  size({ w, h, dock, copy, title, top, tall, low }) {
-    const free = h - dock
+  /** Above `low` there is room for pictures. The words stand below it. */
+  size({ w, h, low, tall }) {
     Object.assign(this, { w, h, tall })
-    const right = [copy[1] + 32, 24, w - copy[1] - 32 - 28, free - 24 - 20]
+    const [side, top] = tall ? [10, 14] : [24, 20]
+    // The cards leave some of the wall above them to the season.
+    const sky = Math.round(low * (tall ? 0.36 : 0.42))
     this.areas = {
-      right,
-      left: [w - right[0] - right[2], right[1], right[2], right[3]],
+      mid: [side, top, w - side * 2, low - top],
       cover: [0, 0, w, h],
-      // As large as the screen, but around the middle of the part that has no words over it.
-      leftcover: [(copy[0] - 20 - copy[1]) / 2, 0, w, h],
-      whole: [0, 8, w - 20, free - 20],
-      // Beside words on the right.
-      free: [0, 0, w - copy[1] - 16, free],
-      low: [copy[0], low, w - copy[0] * 2, free - low - 16],
-      top: [10, 20, w - 20, Math.max(160, low - 76)],
-      topcover: [0, 0, w, low + 8],
-      topfit: [0, 0, w, low + 8],
-      // On a narrow screen the cards leave some of the wall above them to the season.
-      shelf: [14, Math.min(190, low * 0.42), w - 28, low - Math.min(190, low * 0.42) - 8]
+      low: [side * 2, sky, w - side * 4, low - sky]
     }
-    // The light on the wall, before there is a window around it.
-    const side = Math.round(w * 0.036)
-    const wide = tall ? w - 32 : Math.min(w - side - title - 44, (free - (free < 440 ? 110 : 190)) * 1.62)
-    const high = (wide * 9) / 16
-    this.beam = tall ? [16, Math.max(12, (top - high) * 0.62), wide, high] : [w - wide - side, (free - high) * 0.53, wide, high]
     this.cams = Object.fromEntries(Object.entries(POSES).map(([name, p]) => [name, this.aim(...(tall ? p.tall : p.wide))]))
     // A small phone has room for one row of cards.
-    this.few = tall ? this.areas.shelf[3] < 210 : free < 440
-    if (this.few) this.cams.home = tall ? this.aim([402, 398, 698, 258], 'shelf') : this.aim([56, 400, 1392, 250], 'low')
+    this.few = low - sky < 230
+    if (this.few) this.cams.home = this.aim(tall ? [402, 398, 698, 200] : [56, 400, 1392, 200], 'low')
   }
 
-  aim([x, y, w, h], area) {
+  aim([x, y, w, h], area, side = 0.5) {
     const [ax, ay, aw, ah] = this.areas[area]
-    const s = (area.endsWith('cover') ? Math.max : Math.min)(aw / w, ah / h)
-    // The whole window stands to the right, so that the words lie over the library.
-    const side = area === 'whole' ? 1 : area === 'low' ? 0 : 0.5
-    return { s, x: ax + (aw - w * s) * side - x * s, y: ay + (ah - h * s) * 0.5 - y * s }
+    const s = (area === 'cover' ? Math.max : Math.min)(aw / w, ah / h)
+    return { s, x: ax + (aw - w * s) * side - x * s, y: ay + (ah - h * s) / 2 - y * s }
   }
 
   /** From one view to another, around the one point that stays where it is on the screen. */
@@ -249,11 +261,10 @@ export class Tour {
     for (const [i, [name, from, , next]] of LOOKS.entries()) {
       const since = i ? LOOKS[i - 1][1] : 0
       if (i && t > since - 7 && t < from + 3) look(name)
-      if (t > from - 7 && t < (LOOKS[i + 1]?.[1] ?? SEASONS + 2) + 3) look(next)
+      if (t > from - 7 && t < (LOOKS[i + 1]?.[1] ?? SEASONS) + 3) look(next)
     }
     if (t > COLOUR + 1 && t < SCRIPT + 2) for (const s of SHAPES) names.add(ui(`shape-${s}`))
     if (t > SOUND + 4 && t < YOURS) for (const n of ['booth', 'words-0', 'words-1']) names.add(ui(n))
-    if (t > YOURS - 3 && t < SEASONS + 2) names.add(ui('keys'))
     if (t > YOURS + 2) names.add(ui('cards'))
     names.add(ui('digits'))
     return names
@@ -261,7 +272,7 @@ export class Tour {
 
   /** Clips that should be ready around a moment. */
   reels(t) {
-    if (t < OPEN) return ['harbour', 'nora', 'desk', 'dance', 'city']
+    if (t < FADE[1]) return ['harbour', 'city', 'nora', 'desk', 'dance']
     if (t < ASK + 2) return ['harbour', 'nora', 'desk', 'dance', 'city', 'asked']
     if (t < WALL - 1) return ['harbour', 'nora', 'desk', 'dance', 'city', 'asked', 'neon', 'graphics']
     if (t < SOUND - 3) return ['nora', 'neon', 'graphics', 'film']
@@ -280,10 +291,11 @@ export class Tour {
     this.running = new Set()
     this.held = null
     stage.cam = this.camera(t)
-    if (t < TRANS + 1.75) this.editing(t)
+    if (t < OPEN) this.opening(t)
+    else if (t < TRANS + 1.75) this.editing(t)
     else if (t < COLOUR + 0.3) this.showing(t)
     else if (t < SEASONS + 1.6) this.windowed(t)
-    if (t > SEASONS - 0.4 && t < GET + 0.6) this.home(t)
+    if (t > SEASONS - 0.4) this.home(t)
     this.film.play([...this.running])
     if (this.held) this.film.hold(...this.held)
   }
@@ -375,20 +387,30 @@ export class Tour {
     this.head(zero + seconds * second - 0.5 + box[0] - home[0], y + box[1] - home[1], long, alpha)
   }
 
-  // ---- 1 to 4: the window, cutting, asking ------------------------------------------------
+  // ---- The name, the window, cutting, asking -------------------------------------------------
+
+  /** One clip in the letters of the name and another one around them, until they are the same. */
+  opening(t) {
+    this.stage.name(this.run('harbour'), this.run('city'), { k: smooth(ramp(t, ...FADE)), lit: this.lit ?? 1, uv: cover([0, 0, this.w, this.h]) })
+  }
 
   editing(t) {
     const { stage, film, clock } = this
     const u = t - CUT
     const a = t - ASK
-    const built = ramp(t, OPEN + 0.35, OPEN + 3.6)
+    const built = ramp(t, OPEN + 0.1, OPEN + 3.5)
 
     // What is on screen, and where the two pointers are.
     let head, ghost = null, tex, uv, seen
     const closed = u >= 5.6
-    if (u < 1.1) {
+    if (built < 1) {
+      // The clip on the whole screen is the first one on the timeline.
+      seen = head = clamp(film.time('harbour') - MAIN[0].in, 0, MAIN[0].at[1] - 0.1)
+      this.began = clock - head
+      tex = this.run('harbour')
+    } else if (u < 1.1) {
       // The film plays by itself, from the first clip to the last.
-      head = clock % FULL
+      head = (clock - (this.began ?? 0)) % FULL
       const at = frameAt(head)
       seen = head
       this.run(at.reel)
@@ -426,7 +448,7 @@ export class Tour {
     const done = { title: ramp(a, 4, 4.2), library: ramp(a, 5.2, 5.5), viewer: 0, inspector: ramp(a, 5.2, 5.5) }
     const box = mixBox(PANES.cut.picture, PANES.trans.picture, toTrans)
 
-    if (t > OPEN + 0.3) this.look(t < TRANS ? 'cut' : 'ask', t < TRANS ? 'ask' : 'trans', toTrans, {
+    this.look(t < TRANS ? 'cut' : 'ask', t < TRANS ? 'ask' : 'trans', toTrans, {
       built,
       change: t < TRANS ? done : {},
       own: {
@@ -441,18 +463,10 @@ export class Tour {
       }
     })
 
-    // The light on the wall sharpens into the picture in the viewer.
-    if (built < 1) {
-      const on = this.lit ?? 1
-      const near = ease(ramp(t, 1.6, OPEN + 2.4))
-      const place = mixBox(this.beam, stage.put(PANES.cut.picture), near)
-      if (tex) {
-        // What spills over onto the wall around it.
-        const spill = on * (1 - smooth(ramp(t, 1.4, OPEN + 1.2)))
-        const [px, py, pw, ph] = place
-        if (spill) stage.glow(tex, [px - pw * 0.3, py - ph * 0.5, pw * 1.6, ph * 2], { flat: true, focus: 0, power: 0.5 * spill, far: 6 })
-        stage.glow(tex, place, { flat: true, focus: on, power: on, far: 5 })
-      }
+    // The picture that filled the screen finds its place in the viewer.
+    if (built < 1 && tex) {
+      const place = mixBox([0, 0, this.w, this.h], stage.put(PANES.cut.picture), ease(ramp(t, OPEN, OPEN + 2.7)))
+      stage.screen(tex, place, { uv: cover(place), flat: true })
     }
     this.now.head = head
   }
@@ -599,10 +613,10 @@ export class Tour {
     const { stage, film, clock } = this
     const { hand } = this
     let tex
-    const wall = t > WALL + 2.7
+    const wall = t > WALL + 2.5
     stage.fill([0, 0, this.w, this.h], BASE, { flat: true })
     const nora = t > COLOUR - 0.35
-    if (t < WALL + 0.12) {
+    if (t < WALL + 0.27) {
       const at = (t - SHOW_FROM) / SHOW_EACH
       const i = clamp(Math.floor(at), 0, SHOW.length - 1)
       let [id, from, to] = SHOW[i]
@@ -613,8 +627,8 @@ export class Tour {
         const loop = ((clock - hand.transition.since) % 2.1) / 1.25
         k = clamp(loop - 0.06)
         if ((Math.floor((clock - hand.transition.since) / 2.1) & 1) === 1) [from, to] = [to, from]
-      } else this.now.transition = k > 0 && k < 1 ? id : null
-      if (hand.transition) this.now.transition = id
+      }
+      this.now.transition = id
       const next = SHOW[Math.min(SHOW.length - 1, i + 1)]
       this.run(from)
       this.run(to)
@@ -624,7 +638,7 @@ export class Tour {
       if (tex === film.out.tex) film.shrink()
     }
     // The last picture gives way to a wall of bricks with a neon sign.
-    const bricks = ramp(t, WALL - 0.55, WALL + 0.1)
+    const bricks = ramp(t, WALL - 0.35, WALL + 0.25)
     if (bricks > 0 && !nora) {
       this.run('neon')
       if (t > WALL + 2) this.run('graphics')
@@ -635,20 +649,22 @@ export class Tour {
     }
     if (t > WALL - 2 && t < COLOUR) this.warmTiles()
     if (wall) {
-      const seen = smooth(ramp(t, WALL + 2.7, WALL + 3.3)) * (1 - smooth(ramp(t, COLOUR - 0.3, COLOUR + 0.2)))
+      const seen = smooth(ramp(t, WALL + 2.5, WALL + 3.1)) * (1 - smooth(ramp(t, COLOUR - 0.3, COLOUR + 0.2)))
       this.tiles(seen)
     }
     if (bricks < 1 && tex) this.picture(tex, BIG)
     if (bricks > 0 && !nora) {
       this.picture(this.sign?.tex, BIG, smooth(bricks))
-      // The bricks go on under the words, for as long as this is a wall and not a tile.
-      const on = smooth(bricks) * (1 - smooth(ramp(t, WALL + 2.6, WALL + 3)))
-      if (this.sign && on) {
+      // On a narrow screen the bricks go on above and below, for as long as this is a wall and not a tile.
+      const on = smooth(bricks) * (1 - smooth(ramp(t, WALL + 2.4, WALL + 2.8)))
+      if (this.tall && this.sign && on) {
         const [x, y, w, h] = BIG
-        stage.screen(this.sign.tex, [x + w - 0.5, y, w * 0.18, h], { uv: [0.999, 1, 0.82, 0], alpha: on })
-        if (this.tall) {
-          stage.screen(this.sign.tex, [x, y - h * 0.18 + 0.5, w, h * 0.18], { uv: [0, 0.82, 1, 0.999], alpha: on })
-          stage.screen(this.sign.tex, [x, y + h - 0.5, w, h * 0.18], { uv: [0, 0.001, 1, 0.18], alpha: on })
+        const strip = h * 0.18
+        for (let n = 0; n < 7; n++) {
+          // Every other strip is turned over, so that they meet.
+          const [a, b] = n % 2 ? [0.999, 0.82] : [0.82, 0.999]
+          stage.screen(this.sign.tex, [x, y - strip * (n + 1) + 0.5, w, strip + 0.5], { uv: [0, a, 1, b], alpha: on })
+          stage.screen(this.sign.tex, [x, y + h + strip * n - 0.5, w, strip + 0.5], { uv: [0, 1 - b, 1, 1 - a], alpha: on })
         }
       }
     }
@@ -656,7 +672,6 @@ export class Tour {
       this.picture(this.sign?.tex, BIG)
       this.picture(this.run('nora'), BIG, smooth(ramp(t, COLOUR - 0.35, COLOUR + 0.05)))
     }
-    if (t > WALL + 0.3 && t < COLOUR - 0.2) this.now.graphics = true
   }
 
   /** Lets the browser get the sixteen backgrounds ready, one with every frame. */
@@ -697,15 +712,10 @@ export class Tour {
   // ---- 7 to 11: the window again ------------------------------------------------------------
 
   windowed(t) {
-    const { film, hand } = this
+    const { film } = this
     // Which two looks it is between.
-    let i = LOOKS.findLastIndex(([, from]) => t >= from)
-    let [a, b, k] = i < 0 ? ['trans', 'trans', 0] : [LOOKS[i][0], LOOKS[i][3], go(t, LOOKS[i][1], LOOKS[i][2] + 1e-6)]
-    if (hand.look && t > YOURS + 0.9 && t < SEASONS - 0.3) {
-      ;[a, b] = [hand.look.from, hand.look.id]
-      k = ease(ramp(this.clock - hand.look.since, 0, 0.75))
-    }
-    this.now.look = LAYOUTS.includes(b) ? (k > 0.4 ? b : a) : null
+    const i = LOOKS.findLastIndex(([, from]) => t >= from)
+    const [a, b, k] = i < 0 ? ['trans', 'trans', 0] : [LOOKS[i][0], LOOKS[i][3], go(t, LOOKS[i][1], LOOKS[i][2] + 1e-6)]
 
     const close = go(t, SEASONS - 0.1, SEASONS + 1.1)
     const alpha = 1 - smooth(ramp(close, 0.25, 0.8))
@@ -756,7 +766,6 @@ export class Tour {
     if (close > 0 && tex) this.stage.screen(tex, picture, { alpha: 1 - smooth(ramp(t, SEASONS + 1.1, SEASONS + 1.5)), radius: 14 * close })
     if (t > SCRIPT + 0.8 && t < TUBE + 0.8) this.prompter(t)
     if (t > TUBE + 0.8 && t < YOURS) this.carry(t)
-    if (t > YOURS + 7) this.keys(t)
   }
 
   /** Filters, one after the other, each pushed over the last. */
@@ -795,7 +804,7 @@ export class Tour {
       return SHAPES.map((s, i) => mix(hand.shape.last[i], s === hand.shape.id ? 1 : 0, k))
     }
     const u = t - SOUND
-    const steps = [1.4, 2.5, 3.5, 4.5]
+    const steps = [1.3, 2.4, 3.4, 4.4]
     const i = steps.findLastIndex((s) => u >= s)
     this.now.shape = i < 0 ? null : SHAPES[i]
     if (i < 0) return [0, 0, 0, 0]
@@ -850,7 +859,8 @@ export class Tour {
   /** The script in large letters. The words light up as they are said, and the page moves along. */
   prompter(t) {
     const { stage } = this
-    const { words, heads, area, page, back } = PLACES.booth
+    const { area, page, back } = PLACES.booth
+    const { words, heads } = this.tall ? COLUMN : PLACES.booth
     const alpha = smooth(ramp(t, SCRIPT + 1.35, SCRIPT + 1.8)) * (1 - smooth(ramp(t, TUBE - 0.3, TUBE + 0.35)))
     if (alpha <= 0.002) return
     const said = ramp(t, SCRIPT + 2.1, TUBE - 0.35) * (words.length + 0.6)
@@ -860,27 +870,29 @@ export class Tour {
     const glide = mix(line(n), line(n + 1), said - n) - words[0][2]
     stage.fill(WHOLE, BOOTH, { alpha, radius: 11 })
     stage.picture(ui(back), WHOLE, { alpha, radius: 11 })
-    stage.within(page, 0, () => {
+    const [px, py, pw, ph] = page
+    stage.within([px, py, pw, ph * 0.98], 0, () => {
+      const printed = [...PLACES.booth.words, ...PLACES.booth.heads]
       for (const [i, [, x, y, w, h]] of [...words, ...heads].entries()) {
         const box = [x - 2, y - glide, w + 4, h]
         if (box[1] > page[1] + page[3] || box[1] + h < page[1]) continue
-        const from = [(x - 2 - area[0]) * 2.5, (y - area[1]) * 2.5, (w + 4) * 2.5, h * 2.5]
+        const from = [(printed[i][1] - 2 - area[0]) * 2.5, (printed[i][2] - area[1]) * 2.5, (w + 4) * 2.5, h * 2.5]
         const k = i < words.length ? clamp((said - i) * 1.6) : 0
         if (k < 1) stage.picture(ui(PLACES.booth.unsaid), box, { from, alpha })
         if (k > 0) stage.picture(ui(PLACES.booth.said), box, { from, alpha: alpha * k })
       }
-      const [px, py, pw, ph] = page
-      stage.fill([px, py, pw, ph * 0.26], BOOTH, { alpha, fall: [1, 0] })
-      stage.fill([px, py + ph * 0.62, pw, ph * 0.36], BOOTH, { alpha, fall: [0, 1] })
-      stage.fill([px, py + ph * 0.98, pw, ph * 0.02], BOOTH, { alpha })
     })
+    // Further up the words fade away, and further down they aren’t there yet.
+    stage.fill([px, py, pw, ph * 0.26], BOOTH, { alpha, fall: [1, 0] })
+    stage.fill([px, py + ph * 0.62, pw, ph * 0.36], BOOTH, { alpha, fall: [0, 1] })
+    stage.fill([px, py + ph * 0.97, pw, ph * 0.03], BOOTH, { alpha })
   }
 
   /** A clip on its way from the YouTube panel to the timeline. */
   carry(t) {
     const { stage } = this
     const u = t - TUBE
-    const [button, screen, goal] = [[425, 565, 129, 26], [6, 130, 560, 315], [1070, 765, 365, 60]]
+    const [button, screen, goal] = [[425, 565, 129, 26], [73, 130, 427, 240], [1070, 765, 365, 60]]
     const press = between(u, 1.9, 2.05, 2.15, 2.4)
     if (press) stage.fill(button, WHITE, { radius: 6, alpha: press * 0.35 })
     const k = ease(ramp(u, 2.15, 3.2))
@@ -893,87 +905,60 @@ export class Tour {
     stage.within(box, 6, () => {
       const s = Math.max(w / screen[2], h / screen[3])
       const [fw, fh] = [screen[2] * s, screen[3] * s]
-      stage.picture(ui(from[4]), [box[0] + (w - fw) / 2, box[1] + (h - fh) / 2, fw, fh], { from: [0, (screen[1] - from[1]) * 2, screen[2] * 2, screen[3] * 2] })
+      stage.picture(ui(from[4]), [box[0] + (w - fw) / 2, box[1] + (h - fh) / 2, fw, fh], { from: [(screen[0] - from[0]) * 2, (screen[1] - from[1]) * 2, screen[2] * 2, screen[3] * 2] })
     })
-  }
-
-  keys(t) {
-    const { stage } = this
-    const alpha = between(t, YOURS + 7.4, YOURS + 7.8, SEASONS - 0.35, SEASONS - 0.05)
-    if (alpha <= 0.002 || this.hand.look) return
-    this.now.keys = true
-    const [x, y, w, h] = PLACES.keys.box
-    const k = mix(0.97, 1, alpha)
-    stage.fill(WHOLE, [0, 0, 0, 1], { alpha: alpha * 0.55, radius: 11 })
-    const box = [x + (w * (1 - k)) / 2, y + (h * (1 - k)) / 2, w * k, h * k]
-    stage.shadow(box, { radius: 12, soft: 40, down: 20, alpha: 0.6 * alpha })
-    stage.picture(ui(PLACES.keys.file), box, { alpha, radius: 12 })
   }
 
   // ---- 12: the start screen ------------------------------------------------------------------
 
   home(t) {
     const { stage } = this
-    const leave = 1 - smooth(ramp(t, GET - 0.95, GET - 0.25))
     stage.cam = this.cams.home
     const at = go(t, SEASONS - 0.1, SEASONS + 1)
     for (const [i, card] of PLACES.cards.entries()) {
       if (this.few && card.box[1] > 500) continue
       const own = card.name === 'A day with Nora'
       const e = own ? smooth(ramp(at, 0.86, 1)) : out(ramp(t, SEASONS + 0.95 + i * 0.07, SEASONS + 1.65 + i * 0.07))
-      const alpha = e * leave
-      if (alpha <= 0.002) continue
+      if (e <= 0.002) continue
       const b = card.box
       const box = [b[0], b[1] + (own ? 0 : (1 - e) * 40), b[2], b[3]]
-      stage.shadow(box, { radius: 8, soft: 22, down: 12, alpha: 0.5 * alpha })
-      stage.picture(ui('cards'), box, { from: card.from, alpha, radius: 6 })
-      const size = Math.max(15, 13 / stage.cam.s)
-      const face = 'Arial, Helvetica, sans-serif'
-      stage.write(card.name, [box[0] + 1, box[1] + box[3] + 12 + size], { size, weight: 700, face, ink: '#f7f8fa', alpha })
-      stage.write(card.note, [box[0] + 1, box[1] + box[3] + 14 + size * 2.2], { size: size * 0.84, weight: 700, face, ink: '#d3d7de', alpha })
+      stage.shadow(box, { radius: 8, soft: 22, down: 12, alpha: 0.5 * e })
+      stage.picture(ui('cards'), box, { from: card.from, alpha: e, radius: 6 })
     }
   }
 
-  /** The season the room should wear, or undefined for today's. */
+  /** The season the room wears, or null for a bare wall. The last one stays until the end of the page has covered it. */
   season(t) {
-    if (this.hand.season && t > SEASONS + 0.5 && t < GET - 0.4) return this.hand.season.id
-    if (t < SEASON_FROM - 0.3 || t > GET - 0.6) return undefined
+    if (t < SEASONS - 0.2) return null
     return SEASON_LIST[clamp(Math.floor((t - SEASON_FROM) / SEASON_EACH), 0, SEASON_LIST.length - 1)]
-  }
-
-  /** How dark it has to be behind the words on either side, 0 to 1. */
-  shade(t) {
-    const left = Math.max(
-      between(t, CUT + 0.2, CUT + 1.1, WALL + 0.1, WALL + 1),
-      between(t, SOUND + 0.2, SOUND + 1.1, YOURS - 0.1, YOURS + 0.8)
-    )
-    const right = Math.max(between(t, WALL - 0.5, WALL + 0.4, SOUND - 0.2, SOUND + 0.5), between(t, TUBE - 0.4, TUBE + 0.4, YOURS - 0.4, YOURS + 0.4))
-    const cut = between(t, TUBE - 0.4, TUBE + 0.4, YOURS - 0.4, YOURS + 0.4)
-    return [left * (1 - cut), right]
   }
 
   /** Whether any of the wall is to be seen. */
   bare(t) {
-    return t < TRANS + 1.75 || t > COLOUR + 0.3
+    return (t > OPEN && t < TRANS + 1.75) || t > COLOUR + 0.3
   }
 
   /** 0 while everything hangs in the room, and 1 when it has gone up. */
   lifted(t) {
-    return Math.max(Math.min(ease(ramp(t, 2.2, OPEN + 1.6)), 1 - ease(ramp(t, SEASONS + 0.1, SEASONS + 1.4))), ease(ramp(t, GET + 0.5, GET + 2)))
+    return 1 - ease(ramp(t, SEASONS + 0.1, SEASONS + 1.4))
   }
 
   /** Where a choice by hand starts from. */
   pick(kind, id) {
     const { hand, clock, t } = this
     if (kind === 'shape') hand.shape = { id, since: clock, last: this.shape(t) }
-    else if (kind === 'look') {
-      const from = hand.look?.id ?? this.now.look ?? 'classic'
-      if (from !== id) hand.look = { id, from, since: clock }
-    } else if (kind === 'filter') hand.filter = { id, since: clock, last: hand.filter?.id ?? this.now.filter }
-    else hand[kind] = { id, since: clock }
+    else if (kind === 'filter') hand.filter = { id, since: clock, last: hand.filter?.id ?? this.now.filter }
+    // In the middle of it, so that every step along the list shows something.
+    else hand.transition = { id, since: clock - 0.42 }
   }
+}
+
+/** What of a wide picture shows when it covers a box. */
+function cover([, , w, h], shape = 16 / 9) {
+  const [x, y] = [Math.min(1, w / h / shape) / 2, Math.min(1, (shape * h) / w) / 2]
+  return [0.5 - x, 0.5 + y, 0.5 + x, 0.5 - y]
 }
 
 const LAMPS = ['#ff5f57', '#febc2e', '#28c840'].map((c) => colour(c))
 
-export { LAYOUTS, SEASON_LIST, SHAPES, taken }
+export { SEASON_LIST }

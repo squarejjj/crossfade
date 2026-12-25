@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crossfade, a video editor for the Mac</title>
-  <meta name="description" content="A free video editor for the Mac. Cut it yourself, or tell the co-editor what you want. Transitions, graphics, colour, sound, captions and a prompter, all in one window.">
-  <meta name="theme-color" content="#0e0f11">
+  <meta name="description" content="A free video editor for the Mac.">
+  <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://squarejjj.github.io/crossfade/">
   <link rel="icon" href="media/icon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="media/icon-180.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Crossfade, a video editor for the Mac">
-  <meta property="og:description" content="Cut it yourself, or tell the co-editor what you want. Free.">
+  <meta property="og:description" content="Free, for macOS 15 or later.">
   <meta property="og:url" content="https://squarejjj.github.io/crossfade/">
   <meta property="og:image" content="https://squarejjj.github.io/crossfade/media/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,11 @@
     // The moving version needs WebGL 2, and visitors who like motion. Everyone else gets the page with pictures.
     try {
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search)
-      if (!calm && location.protocol !== 'file:' && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('live')
+      if (!calm && location.protocol !== 'file:' && document.createElement('canvas').getContext('webgl2')) {
+        const [w, h] = [document.documentElement.clientWidth, innerHeight]
+        document.documentElement.classList.add('live')
+        document.documentElement.classList.toggle('is-tall', w / h < 1.02 || (w < 640 && h > 560))
+      }
     } catch {}
   </script>
   <link rel="modulepreload" href="js/main.js">
@@ -33,213 +37,126 @@
     <canvas class="room"></canvas>
     <canvas class="room"></canvas>
     <canvas id="stage"></canvas>
-    <div class="shade is-left"></div>
-    <div class="shade is-right"></div>
-    <div class="shade is-foot"></div>
   </div>
-  <i class="ruler"></i><i class="ruler is-small"></i>
-
-  <header class="plain">
-    <a class="brand" href="#start">Crossfade</a>
-    <a class="button is-small" data-download href="https://github.com/squarejjj/crossfade/releases/latest/download/Crossfade.dmg">Download</a>
-  </header>
+  <i class="ruler"></i>
 
   <main>
-    <section class="part" id="start" style="--long:5">
+    <section class="part" id="start" style="--long:7.4">
       <div class="copy">
-        <h1>Crossfade</h1>
-        <p class="lead">A video editor for the Mac. Cut it yourself, or tell the co-editor what you want.</p>
-        <p class="actions"><a class="button" data-download href="https://github.com/squarejjj/crossfade/releases/latest/download/Crossfade.dmg">Download for Mac</a></p>
-        <p class="small" data-needs>Free. Apple silicon, macOS 15 or later.</p>
+        <h1 class="name" aria-label="Crossfade"><img src="media/film/harbour.webp" width="1280" height="720" loading="lazy" alt=""><span><span>Cross</span><span>fade</span></span></h1>
+        <p>A video editor for the Mac</p>
+        <a class="button" data-download href="https://github.com/squarejjj/crossfade/releases/latest/download/Crossfade.dmg">Download</a>
       </div>
-      <figure><img src="media/still/window.webp" width="1600" height="1000" alt="The Crossfade window: footage on the left, the film in the middle, the co-editor on the right and the timeline below."></figure>
+      <figure><img src="media/still/window.webp" width="1600" height="1000" loading="lazy" alt="The Crossfade window: footage on the left, the film in the middle, the co-editor on the right and the timeline below."></figure>
     </section>
 
-    <section class="part" id="window" style="--long:5">
+    <section class="part" id="cutting" style="--long:7.4">
       <div class="copy">
-        <h2>Drop in your footage and start</h2>
-        <p>Clips on the left, the film in the middle, the timeline below. What you need is in one window, and the rest stays out of sight until you ask for it.</p>
-      </div>
-    </section>
-
-    <section class="part" id="cutting" style="--long:8">
-      <div class="copy">
-        <h2>Look ahead without losing your place</h2>
-        <p>Move the mouse along your clips and a second pointer shows the frame under it. The playhead stays where you left it.</p>
-        <p class="key-line"><span class="keys" data-key="split"><kbd>⌘</kbd><kbd>B</kbd></span> splits a clip at the playhead.</p>
-        <p class="key-line"><span class="keys" data-key="delete"><kbd>⌫</kbd></span> takes a part out and closes the gap.</p>
-        <p class="small only-live only-mouse">Try it: point at the clips.</p>
+        <h2>Cut</h2>
+        <p class="keys" aria-hidden="true"><span data-key="split"><kbd>⌘</kbd><kbd>B</kbd></span><span data-key="delete"><kbd>⌫</kbd></span></p>
+        <p class="said">Command B splits a clip at the playhead. Delete takes a part out and closes the gap.</p>
       </div>
       <figure><img src="media/still/cutting.webp" width="1600" height="1000" loading="lazy" alt="A clip on the timeline has been split and shortened, and the clips after it have moved up."></figure>
     </section>
 
-    <section class="part" id="co-editor" style="--long:8">
+    <section class="part" id="co-editor" style="--long:7.7">
       <div class="copy">
-        <h2>Ask, and watch it edit</h2>
-        <p>The co-editor works on the same timeline as you. It adds ordinary clips, so you can move, change or delete whatever it makes, and one click undoes all of it.</p>
-        <p class="small">It runs on your Mac with Apple Intelligence, or with your ChatGPT plan.</p>
+        <h2>Ask</h2>
+        <p class="said">Tell the co-editor what you want, and it edits on your timeline. One click undoes all of it.</p>
       </div>
       <figure><img src="media/still/ask.webp" width="1600" height="1000" loading="lazy" alt="The co-editor was asked for a name tag, captions and happy music. All three are on the timeline as clips."></figure>
     </section>
 
-    <section class="part" id="transitions" style="--long:9">
-      <div class="copy">
-        <h2>70 ways to the next shot</h2>
-        <p class="only-live"><span class="for-mouse">Point at</span><span class="for-touch">Tap</span> one to see it.</p>
-        <div class="names" data-list role="toolbar" aria-label="Transitions"><ul id="transition-names"></ul></div>
-        <p class="small">None of them right? With ChatGPT, describe one and the co-editor writes it for your two clips.</p>
+    <section class="part" id="transitions" style="--long:8.6">
+      <div class="copy is-slide">
+        <h2>70 transitions</h2>
+        <input class="only-live" type="range" id="transition" min="0" max="69" value="0" aria-label="Transition">
+        <output class="only-live" id="transition-name" for="transition"></output>
       </div>
       <figure><img src="media/still/transitions.webp" width="1600" height="1000" loading="lazy" alt="The transitions panel beside the film, which is in the middle of a blurred zoom between two clips."></figure>
     </section>
 
-    <section class="part is-right" id="graphics" style="--long:8">
+    <section class="part" id="graphics" style="--long:7.4">
       <div class="copy">
-        <h2>Titles, charts and neon signs</h2>
-        <p>129 graphics and 79 moving backgrounds, all of them drawn live. Change the words, the numbers or the colours, and they follow at once.</p>
+        <h2>129 graphics</h2>
       </div>
       <figure><img src="media/still/graphics.webp" width="1600" height="1000" loading="lazy" alt="Graphics on moving backgrounds: a neon sign, a calendar page, a weather card, a chart, a departure board and more."></figure>
     </section>
 
-    <section class="part is-right" id="colour" style="--long:7">
-      <div class="copy">
-        <h2>Find the look</h2>
-        <p>43 filters, colour wheels, curves and your own LUTs. The waveform beside the picture shows what each one does to the light.</p>
-        <div class="names" data-list role="toolbar" aria-label="Filters"><ul id="filter-names"></ul></div>
+    <section class="part" id="colour" style="--long:6.8">
+      <div class="copy is-slide">
+        <h2>43 filters</h2>
+        <input class="only-live" type="range" id="filter" min="0" max="42" value="0" aria-label="Filter">
+        <output class="only-live" id="filter-name" for="filter"></output>
       </div>
       <figure><img src="media/still/colour.webp" width="1600" height="1000" loading="lazy" alt="Filters on the left, the shot with its waveform in the middle, and sliders for light and colour on the right."></figure>
     </section>
 
-    <section class="part" id="sound" style="--long:8">
+    <section class="part" id="sound" style="--long:7.6">
       <div class="copy">
-        <h2>Shape the music</h2>
-        <p>The white line on the clip is its volume. Bend it yourself, or pick a shape.</p>
-        <div class="names is-choice" data-list role="toolbar" aria-label="Volume shapes">
-          <ul>
-            <li><button type="button" data-shape="crescendo" aria-pressed="false">Crescendo</button></li>
-            <li><button type="button" data-shape="decrescendo" aria-pressed="false">Decrescendo</button></li>
-            <li><button type="button" data-shape="swell" aria-pressed="false">Swell</button></li>
-            <li><button type="button" data-shape="dip" aria-pressed="false">Dip</button></li>
-          </ul>
-        </div>
-        <div class="listen only-live">
-          <button type="button" class="button is-quiet" id="listen" aria-pressed="false">Listen</button>
-          <label>Bass <input type="range" id="bass" min="-18" max="12" step="1" value="0"> <output id="bass-now" for="bass">0 dB</output></label>
-        </div>
-        <p class="small">The mixer has bass, mid and treble for every track, and brings the whole film to the loudness that YouTube, TikTok and Instagram play at.</p>
+        <h2>Sound</h2>
+        <button type="button" class="button is-quiet only-live" id="listen" aria-pressed="false">Listen</button>
+        <p class="said">Bend the volume line on a clip, or pick a crescendo, a decrescendo, a swell or a dip.</p>
       </div>
       <figure><img src="media/still/sound.webp" width="1600" height="1000" loading="lazy" alt="A song on the timeline with a crescendo: its volume line climbs from left to right, and the waveform grows with it."></figure>
     </section>
 
     <section class="part" id="script" style="--long:6">
       <div class="copy">
-        <h2>Write it, then say it</h2>
-        <p>Keep your script next to the film. When you record, the words follow your voice and wait when you do, and the take goes straight onto the timeline.</p>
-        <p class="small">Following your voice needs macOS 26. On macOS 15 the words move at a steady pace.</p>
+        <h2>Prompter</h2>
+        <p class="said">The words of your script follow your voice while you record.</p>
       </div>
       <figure><img src="media/still/script.webp" width="1600" height="1000" loading="lazy" alt="The prompter in large letters. The words that have been said have gone dim, and the ones to come are bright."></figure>
     </section>
 
-    <section class="part is-right" id="youtube" style="--long:5">
+    <section class="part" id="youtube" style="--long:4.8">
       <div class="copy">
-        <h2>Take a clip from YouTube</h2>
-        <p>Watch a video inside the app, mark the part you want, and put it on the timeline: picture and sound, or only one of them.</p>
-        <p class="small">Take only what you have the right to use. Every project asks you to agree to that first, and without it the panel stays closed.</p>
-        <p class="small credit">On screen: Big Buck Bunny, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+        <h2>YouTube</h2>
+        <p class="said">Watch a video inside the app, mark a part, and put it on the timeline.</p>
       </div>
       <figure><img src="media/still/youtube.webp" width="1600" height="1000" loading="lazy" alt="Big Buck Bunny plays in the YouTube panel. Eight seconds of it have just been added to the timeline."></figure>
     </section>
 
-    <section class="part" id="yours" style="--long:9">
+    <section class="part" id="yours" style="--long:6.9">
       <div class="copy">
-        <h2>Make the window yours</h2>
-        <p>Pick one of six layouts and one of three modes. Beginner keeps to the 12 features you need most, Pro shows all 32, and Custom is up to you.</p>
-        <div class="names is-choice" data-list role="toolbar" aria-label="Layouts">
-          <ul>
-            <li><button type="button" data-look="classic" aria-pressed="false">Classic</button></li>
-            <li><button type="button" data-look="columns" aria-pressed="false">Tall sides</button></li>
-            <li><button type="button" data-look="bench" aria-pressed="false">Big picture</button></li>
-            <li><button type="button" data-look="upright" aria-pressed="false">Upright</button></li>
-            <li><button type="button" data-look="mirror" aria-pressed="false">Mirrored</button></li>
-            <li><button type="button" data-look="list" aria-pressed="false">Side list</button></li>
-          </ul>
-        </div>
-        <p>Coming from CapCut, Premiere Pro, Final Cut Pro or DaVinci Resolve? Keep their shortcuts, and change any key you like.</p>
+        <h2>6 layouts</h2>
       </div>
       <figure><img src="media/still/yours.webp" width="1600" height="1000" loading="lazy" alt="The upright layout, with a tall preview on the right for vertical videos."></figure>
     </section>
 
-    <section class="part" id="seasons" style="--long:8">
+    <section class="part" id="seasons" style="--long:10">
       <div class="copy">
-        <h2 class="hello" id="hello">A start screen for every season</h2>
-        <p>Your projects wait on a start screen that knows the date. It dresses up eight times a year.</p>
-        <div class="names is-choice" data-list role="toolbar" aria-label="Seasons">
-          <ul>
-            <li><button type="button" data-season="christmas" aria-pressed="false">Christmas</button></li>
-            <li><button type="button" data-season="newyear" aria-pressed="false">New Year</button></li>
-            <li><button type="button" data-season="lunar" aria-pressed="false">Lunar New Year</button></li>
-            <li><button type="button" data-season="valentine" aria-pressed="false">Valentine’s Day</button></li>
-            <li><button type="button" data-season="blossom" aria-pressed="false">Blossom</button></li>
-            <li><button type="button" data-season="summer" aria-pressed="false">Summer</button></li>
-            <li><button type="button" data-season="harvest" aria-pressed="false">Harvest moon</button></li>
-            <li><button type="button" data-season="halloween" aria-pressed="false">Halloween</button></li>
-          </ul>
-        </div>
+        <h2 id="hello">Merry Christmas</h2>
+        <p class="said">The start screen dresses up for eight seasons of the year.</p>
       </div>
-      <figure><img src="media/still/home.webp" width="1600" height="1000" loading="lazy" alt="The start screen, with a card for each project and light from the latest one on the wall."></figure>
+      <figure><img src="media/still/home.webp" width="1600" height="1000" loading="lazy" alt="The start screen at Christmas: a garland with lights, falling snow, and a card for each project."></figure>
     </section>
 
-    <section class="part" id="download" style="--long:6">
+    <section class="part" id="download">
       <div class="copy">
-        <div class="get">
-          <div>
-            <h2>Get Crossfade</h2>
-            <p class="lead">Free, with every feature in it. There is no account to make.</p>
-            <p class="have" id="have" hidden></p>
-            <p class="actions"><a class="button" data-download href="https://github.com/squarejjj/crossfade/releases/latest/download/Crossfade.dmg">Download Crossfade 1.3.0</a></p>
-            <p class="small" data-needs>122 MB. For Macs with Apple silicon and macOS 15 or later.</p>
-          </div>
-          <figure class="film">
-            <video src="media/film/film.mp4" poster="media/film/film.webp" width="960" height="540" preload="none" playsinline controls></video>
-            <figcaption>The film from this page, exported by the app. Its music comes with the app too.</figcaption>
-          </figure>
-        </div>
+        <h2 class="name" aria-label="Crossfade"><img src="media/film/name.webp" width="1280" height="720" loading="lazy" alt=""><video src="media/film/name.mp4" width="1280" height="720" preload="none" muted loop playsinline></video><span><span>Cross</span><span>fade</span></span></h2>
+        <p class="have" id="have" hidden></p>
+        <a class="button is-large" data-download data-version="1.3.0" href="https://github.com/squarejjj/crossfade/releases/latest/download/Crossfade.dmg">Download</a>
+        <p data-needs>Free. macOS 15 or later, Apple silicon.</p>
 
-        <div class="first">
-          <h3>The first time you open it</h3>
-          <p>Crossfade isn’t registered with Apple yet, so macOS asks you to allow it once.</p>
-          <div class="first-row">
-            <figure><img src="media/installer.webp" width="1280" height="904" loading="lazy" alt="The window of the Crossfade disk image, with the app on the left and the Applications folder on the right."></figure>
-            <ol>
-              <li>Open the download and drag Crossfade to Applications.</li>
-              <li>Open Crossfade. macOS says that Apple couldn’t check it. Click Done, not Move to Trash.</li>
-              <li>Go to System Settings, then Privacy &amp; Security. Scroll down to Security, click Open Anyway and enter your password. The button stays there for about an hour.</li>
-            </ol>
-          </div>
-        </div>
+        <!-- first start: this list can go as soon as Apple has checked the app -->
+        <ol class="first">
+          <li><img src="media/first-1.svg" width="360" height="220" loading="lazy" alt="Drag Crossfade to Applications, then open it."></li>
+          <li><img src="media/first-2.svg" width="360" height="220" loading="lazy" alt="macOS says that Apple couldn’t check it. Click Done, not Move to Trash."></li>
+          <li><img src="media/first-3.svg" width="360" height="220" loading="lazy" alt="In System Settings, go to Privacy & Security, scroll down and click Open Anyway. macOS asks this once."></li>
+        </ol>
 
-        <div class="needs">
-          <h3>What a few features need</h3>
-          <dl>
-            <div><dt>Captions from speech, a prompter that follows your voice, smooth slow motion</dt><dd>macOS 26</dd></div>
-            <div><dt>The co-editor on your Mac</dt><dd>macOS 26 with Apple Intelligence</dd></div>
-            <div><dt>The co-editor with ChatGPT</dt><dd>A ChatGPT account. Plus and Pro work directly, other plans through the ChatGPT app for Mac.</dd></div>
-          </dl>
-        </div>
-
-        <footer>
-          <p><a href="#start">Start again</a> <a href="https://github.com/squarejjj/crossfade/releases">All versions</a> <a href="https://github.com/squarejjj/crossfade/issues">Report a problem</a></p>
-          <p class="small">Crossfade is an independent app. YouTube is a trademark of Google, ChatGPT of OpenAI, and Apple, Mac, macOS and Final Cut Pro of Apple. CapCut, Premiere Pro and DaVinci Resolve belong to their owners. None of them has anything to do with this app.</p>
-        </footer>
+        <footer><a href="details.html">Details</a> <a href="https://github.com/squarejjj/crossfade/issues">Help</a></footer>
       </div>
     </section>
   </main>
 
-  <div class="bar">
+  <div class="bar is-bare">
     <nav id="dock" aria-label="Parts of this page"></nav>
     <a class="button is-small" data-download href="https://github.com/squarejjj/crossfade/releases/latest/download/Crossfade.dmg">Download</a>
   </div>
 
   <script type="module" src="js/visit.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js" onerror="document.documentElement.classList.remove('live', 'is-tall')"></script>
 </body>
 </html>

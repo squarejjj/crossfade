@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+  <rect width="360" height="220" rx="12" fill="#17181b"/>
+  <rect x="20" y="20" width="320" height="180" rx="12" fill="#2b2d32"/>
+  <path d="M32 20h122v180H32a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z" fill="#222428"/>
+  <circle cx="34" cy="34" r="3.500" fill="#ff5f57"/><circle cx="45" cy="34" r="3.500" fill="#febc2e"/><circle cx="56" cy="34" r="3.500" fill="#28c840"/>
+  <rect x="35" y="55" width="58" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="35" y="74" width="74" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="27" y="91" width="120" height="27" rx="7" fill="#4d525b"/>
+  <text x="87" y="109" fill="#f1f2f4" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Privacy &amp; Security</text>
+  <rect x="35" y="128" width="64" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="35" y="147" width="50" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="166" y="40" width="162" height="62" rx="8" fill="#34373d"/>
+  <rect x="178" y="55" width="80" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="178" y="80" width="104" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="166" y="114" width="162" height="70" rx="8" fill="#34373d"/>
+  <rect x="178" y="126" width="118" height="7" rx="3.500" fill="#6b717c"/>
+  <rect x="206" y="145" width="112" height="29" rx="8" fill="#5999d9"/>
+  <text x="262" y="164" fill="#07121e" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Open Anyway</text>
+  <path d="m306 160 0 23 5.400-4.900 3.900 8.700 4.300-1.900-3.900-8.500h7.300z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/>
+</svg>

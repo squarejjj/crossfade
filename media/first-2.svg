@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+  <rect width="360" height="220" rx="12" fill="#17181b"/>
+  <rect x="96" y="20" width="168" height="180" rx="15" fill="#2b2d32"/>
+  <rect x="159" y="36" width="42" height="42" rx="10" fill="#3d4149"/>
+  <path d="M165 48h4.400c8.400 0 10.500 18 25.200 18H165z" fill="#f1f2f4"/>
+  <path d="M195 48h-4.400c-8.400 0-10.500 18-25.200 18H195z" fill="#5999d9" fill-opacity=".92"/>
+  <rect x="122" y="91" width="116" height="7" rx="3.500" fill="#6b717c"/>
+  <rect x="135" y="104" width="90" height="7" rx="3.500" fill="#4d525b"/>
+  <rect x="110" y="124" width="140" height="29" rx="8" fill="#5999d9"/>
+  <text x="180" y="143.500" fill="#07121e" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Done</text>
+  <rect x="110" y="159" width="140" height="29" rx="8" fill="#3d4149"/>
+  <rect x="146" y="170" width="68" height="7" rx="3.500" fill="#6b717c"/>
+  <path d="m230 140 0 23 5.400-4.900 3.900 8.700 4.300-1.900-3.900-8.500h7.300z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/>
+</svg>

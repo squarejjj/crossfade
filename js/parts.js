@@ -1,26 +1,27 @@
-// The page is a little film of its own. These are its clips, in order, how many seconds each one lasts, and the
-// second at which someone who comes straight to it should arrive.
+// The page is a little film of its own. These are its parts, in order, how many seconds each one lasts, and how far
+// into it someone who comes straight to it should arrive.
 
 export const PARTS = [
-  { id: 'start', name: 'Start', long: 5, rest: 0, kind: 'video' },
-  { id: 'window', name: 'Window', long: 5, rest: 8.3, kind: 'video' },
-  { id: 'cutting', name: 'Cutting', long: 8, rest: 12.4, kind: 'video' },
-  { id: 'co-editor', name: 'Co-editor', long: 8, rest: 20.2, kind: 'text' },
-  { id: 'transitions', name: 'Transitions', long: 9, rest: 28.8, kind: 'video' },
-  { id: 'graphics', name: 'Graphics', long: 8, rest: 36.9, kind: 'graphic' },
-  { id: 'colour', name: 'Colour', long: 7, rest: 45, kind: 'effect' },
-  { id: 'sound', name: 'Sound', long: 8, rest: 52, kind: 'audio' },
-  { id: 'script', name: 'Script', long: 6, rest: 60.4, kind: 'text' },
-  { id: 'youtube', name: 'YouTube', long: 5, rest: 65.6, kind: 'video' },
-  { id: 'yours', name: 'Layouts', long: 9, rest: 71, kind: 'image' },
-  { id: 'seasons', name: 'Seasons', long: 8, rest: 79.9, kind: 'graphic' },
-  { id: 'download', name: 'Download', long: 6, rest: 88, kind: 'accent' }
+  { id: 'start', name: 'Start', long: 7.4, rest: 0 },
+  { id: 'cutting', name: 'Cut', long: 7.4, rest: 1.5 },
+  { id: 'co-editor', name: 'Ask', long: 7.7, rest: 1 },
+  { id: 'transitions', name: 'Transitions', long: 8.6, rest: 2.3 },
+  { id: 'graphics', name: 'Graphics', long: 7.4, rest: 1.2 },
+  { id: 'colour', name: 'Filters', long: 6.8, rest: 1.8 },
+  { id: 'sound', name: 'Sound', long: 7.6, rest: 1.9 },
+  { id: 'script', name: 'Prompter', long: 6, rest: 2.3 },
+  { id: 'youtube', name: 'YouTube', long: 4.8, rest: 0.8 },
+  { id: 'yours', name: 'Layouts', long: 6.9, rest: 1 },
+  { id: 'seasons', name: 'Seasons', long: 10, rest: 1.6 },
+  { id: 'download', name: 'Download', long: 3, rest: 3 }
 ]
 
 let end = 0
 for (const p of PARTS) {
   p.at = end
+  p.rest += end
   end += p.long
+  p.end = end
 }
 export const LONG = end
 
