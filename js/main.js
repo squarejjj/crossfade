@@ -234,6 +234,7 @@ function live() {
   for (const box of all('[data-list]')) {
     const list = all('button', box)
     const only = (one) => list.forEach((b) => (b.tabIndex = b === one ? 0 : -1))
+    for (const type of ['pointerdown', 'touchmove']) box.addEventListener(type, () => (box.touched = performance.now()), { passive: true })
     only(list[0])
     box.addEventListener('focusin', (e) => only(e.target))
     box.addEventListener('keydown', (e) => {
@@ -279,6 +280,13 @@ function live() {
 
   const marks = Object.fromEntries(Object.keys(kinds).map((k) => [k, all(`[data-${k}]`)]))
   const shown = {}
+  /** On a narrow screen a list goes along with what is playing, but never under the finger of someone who uses it. */
+  function follow(b) {
+    const box = b.closest('[data-list]')
+    if (box.scrollWidth <= box.clientWidth + 1 || performance.now() - (box.touched ?? -1e5) < 6000) return
+    const [at, room] = [b.getBoundingClientRect(), box.getBoundingClientRect()]
+    if (at.left < room.left + 16 || at.right > room.right - 16) box.scrollTo({ left: box.scrollLeft + at.left - room.left - 56, behavior: 'smooth' })
+  }
   function mark(kind, id) {
     if (shown[kind] === id) return
     shown[kind] = id
@@ -286,7 +294,7 @@ function live() {
       const on = b.dataset[kind] === id
       b.classList.toggle('is-on', on)
       if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', on)
-      if (on && tall) b.parentElement.closest('[data-list]')?.scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' })
+      if (on) follow(b)
     }
   }
   const keys = all('[data-key]')
