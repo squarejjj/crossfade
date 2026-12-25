@@ -427,6 +427,8 @@ html:not(.live) #start {
   box-shadow: 0 0 0 1px var(--line), 0 34px 70px -24px rgb(0 0 0 / 0.8);
 }
 figcaption {
+  /* Above the shadow of the film. */
+  position: relative;
   margin-top: 12px;
   color: var(--text-3);
   font-size: 0.82rem;
@@ -703,6 +705,8 @@ footer .small {
   cursor: ew-resize;
 }
 .dock-clips {
+  /* How high a picture in the strip is. */
+  --row: 33px;
   display: flex;
   height: 48px;
 }
@@ -735,7 +739,7 @@ footer .small {
 .dock-clips i {
   position: absolute;
   inset: 15px 0 0;
-  background: url('../media/dock.webp') 0 calc(var(--n) * -33px) / 59px auto repeat-x;
+  background: url('../media/dock.webp') 0 calc(var(--n) * -1 * var(--row)) / calc(var(--row) * 59 / 33) auto repeat-x;
   opacity: 0.82;
   transition: opacity var(--quick) var(--out);
 }
@@ -748,7 +752,6 @@ footer .small {
 }
 .dock-clips a[aria-current] i {
   inset: 15px 1.5px 1.5px;
-  background-position-y: calc(var(--n) * -33px);
 }
 .dock-clips a:focus-visible {
   outline-offset: 1px;
@@ -891,6 +894,7 @@ footer .small {
   height: 11px;
 }
 .is-tall .dock-clips {
+  --row: 38px;
   height: 38px;
 }
 .is-tall .dock-clips span {
@@ -1021,6 +1025,7 @@ footer .small {
   height: 10px;
 }
 .is-short .dock-clips {
+  --row: 34px;
   height: 34px;
 }
 .is-short .dock-clips span,
