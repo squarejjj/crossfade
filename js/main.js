@@ -26,15 +26,16 @@ function live() {
 
   // ---- Sizes ---------------------------------------------------------------------------
 
-  let w, h, free, dpr, tall
+  let w, h, free, dpr, tall, short
   let slow = 0
   function measure() {
     w = root.clientWidth
     // The height that stays the same when a phone hides its address bar.
     h = $('.ruler').offsetHeight
     tall = w / innerHeight < 1.02 || (w < 900 && innerHeight > 560)
+    short = !tall && innerHeight <= 560
     root.classList.toggle('is-tall', tall)
-    root.classList.toggle('is-short', !tall && innerHeight <= 560)
+    root.classList.toggle('is-short', short)
     const fit = (tight) => {
       root.classList.toggle('is-tight', tight > 0)
       root.classList.toggle('is-tighter', tight > 1)
@@ -71,7 +72,8 @@ function live() {
     stage.size(w, h, dpr)
     tour.size({ w, h, dock: h - free, copy: [box.left, box.right], title: title.getBoundingClientRect().right, top: parts[0].stick, tall, low })
     dock.size()
-    rooms.floor = tall ? tour.areas.shelf[1] : low
+    // On a phone on its side everything hangs above the second line of words.
+    rooms.floor = tall ? tour.areas.shelf[1] : short ? words.stick + words.copy.querySelector('p').offsetTop + 12 : low
     dress()
   }
 
@@ -157,6 +159,8 @@ function live() {
 
   const canvases = all('.room')
   const rooms = { list: [new Room(canvases[0])], on: 0, fade: null, worn: undefined, floor: 300 }
+  /** What would hang into the title on a low window goes up by this much, in the app’s own size. */
+  const RAISED = { christmas: 46, lunar: 62, harvest: 24 }
   const today = seasonNow('auto')
   // What hangs there is made for a window of the app’s own size, and grows and shrinks with this one.
   const wear = (room, season) => {
@@ -396,8 +400,9 @@ function live() {
       change(season === undefined ? today : season, now)
       ahead(t)
       const up = (tour.lifted(t) * Math.max(rooms.floor, 260) * 1.25) / rooms.scale
-      rooms.list[rooms.on].draw(dt, up)
-      if (rooms.fade) rooms.list[1 - rooms.on].draw(dt, up)
+      const paint = (room) => room.draw(dt, up + (short ? RAISED[room.season] ?? 0 : 0))
+      paint(rooms.list[rooms.on])
+      if (rooms.fade) paint(rooms.list[1 - rooms.on])
     }
     words(t, y)
     dock.update(t, playing)
