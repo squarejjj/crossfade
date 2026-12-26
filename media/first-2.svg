@@ -1,14 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-weight="600">
   <rect width="360" height="220" rx="12" fill="#17181b"/>
-  <rect x="96" y="20" width="168" height="180" rx="15" fill="#2b2d32"/>
-  <rect x="159" y="36" width="42" height="42" rx="10" fill="#3d4149"/>
-  <path d="M165 48h4.400c8.400 0 10.500 18 25.200 18H165z" fill="#f1f2f4"/>
-  <path d="M195 48h-4.400c-8.400 0-10.500 18-25.200 18H195z" fill="#5999d9" fill-opacity=".92"/>
-  <rect x="122" y="91" width="116" height="7" rx="3.500" fill="#6b717c"/>
-  <rect x="135" y="104" width="90" height="7" rx="3.500" fill="#4d525b"/>
-  <rect x="110" y="124" width="140" height="29" rx="8" fill="#5999d9"/>
-  <text x="180" y="143.500" fill="#07121e" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Done</text>
-  <rect x="110" y="159" width="140" height="29" rx="8" fill="#3d4149"/>
-  <rect x="146" y="170" width="68" height="7" rx="3.500" fill="#6b717c"/>
-  <path d="m230 140 0 23 5.400-4.900 3.900 8.700 4.300-1.900-3.900-8.500h7.300z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/>
+  <rect x="66" y="12" width="228" height="196" rx="24" fill="#2b2d32"/>
+  <rect x="84" y="28" width="34" height="34" rx="9" fill="#17181b"/>
+  <circle cx="101" cy="45" r="11.500" fill="none" stroke="#7d838e" stroke-width="3"/>
+  <circle cx="101" cy="45" r="6" fill="#a9afb9"/>
+  <path d="m115.500 45.500 9.500 17a1.800 1.800 0 0 1-1.600 2.700h-19a1.800 1.800 0 0 1-1.600-2.700l9.500-17a1.800 1.800 0 0 1 3.200 0z" fill="#f5c542"/>
+  <path d="M113.900 51v6.500m0 3.200v.4" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>
+  <text x="84" y="86" fill="#f1f2f4" font-size="15.500" font-weight="700">“Crossfade” Not Opened</text>
+  <rect x="84" y="97" width="188" height="5" rx="2.500" fill="#5a5f69"/>
+  <rect x="84" y="108" width="120" height="5" rx="2.500" fill="#5a5f69"/>
+  <rect x="84" y="125" width="192" height="29" rx="14.500" fill="#2f5f9e"/>
+  <text x="180" y="144.500" fill="#dbe4f0" font-size="14" text-anchor="middle">Move to Trash</text>
+  <rect x="84" y="165" width="192" height="29" rx="14.500" fill="#565b65"/>
+  <text x="180" y="184.500" fill="#fff" font-size="14" text-anchor="middle">Done</text>
+  <rect x="80.500" y="161.500" width="199" height="36" rx="18" fill="none" stroke="#fff" stroke-width="2.500"/>
+  <path d="m222 177 0 23 5.400-4.900 3.900 8.700 4.300-1.900-3.900-8.500h7.300z" fill="#fff" stroke="#000" stroke-width="1.400" stroke-linejoin="round"/>
 </svg>

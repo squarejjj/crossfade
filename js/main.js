@@ -133,8 +133,6 @@ function live() {
     title.tabIndex = -1
     title.focus({ preventScroll: true })
   })
-  // What to do with the download is at the end of the page.
-  addEventListener('downloading', () => seconds < last.at && go(last.rest, last.id))
   addEventListener('focusin', (e) => {
     const p = parts.find((x) => x.copy?.contains(e.target))
     if (p && p !== last && p.near < 0.9 && !e.target.matches('h1, h2')) requestAnimationFrame(() => jump(p.rest))

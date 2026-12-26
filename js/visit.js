@@ -1,5 +1,4 @@
-// Small things for whoever is here: someone who comes from the app, someone who downloads it, and someone who is
-// not on a Mac.
+// Small things for whoever is here: someone who comes from the app, and someone who is not on a Mac.
 
 const all = (s) => document.querySelectorAll(s)
 const newest = document.querySelector('[data-version]').dataset.version
@@ -18,14 +17,7 @@ const film = document.querySelector('#download video')
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(([e]) => (e.isIntersecting ? film.play().catch(() => {}) : film.pause())).observe(film)
 
 // Crossfade needs a Mac. On anything else the page offers to send itself there.
-const mac = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2
-if (mac) {
-  // What to do with the file is shown at the end of the page.
-  for (const a of all('[data-download]')) a.addEventListener('click', () => {
-    if (document.documentElement.classList.contains('live')) dispatchEvent(new Event('downloading'))
-    else document.querySelector('.first')?.scrollIntoView()
-  })
-} else {
+if (!/Mac/.test(navigator.platform) || navigator.maxTouchPoints > 1) {
   document.documentElement.classList.add('no-mac')
   const address = 'https://squarejjj.github.io/crossfade/'
   for (const a of all('[data-download]')) {

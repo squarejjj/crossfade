@@ -295,11 +295,39 @@ input[type='range']::-moz-range-thumb {
   color: var(--accent-text);
   font-weight: 700;
 }
+/* How to open it, above the download. */
 .first {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 290px));
-  gap: 14px;
-  margin-top: clamp(14px, 3vh, 36px);
+  gap: 18px;
+  justify-items: center;
+}
+.first > p {
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.first ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, clamp(200px, 36svh, 360px)));
+  gap: 18px;
+  counter-reset: step;
+}
+.first li {
+  counter-increment: step;
+}
+.first li img {
+  display: block;
+}
+.first li p {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.first li p::before {
+  content: counter(step) '. ';
+  color: var(--accent-text);
+  font-weight: 700;
 }
 .no-mac .first {
   display: none;
@@ -307,6 +335,7 @@ input[type='range']::-moz-range-thumb {
 footer {
   display: flex;
   gap: 4px;
+  margin-top: -14px;
   font-size: 0.88rem;
 }
 footer a {
@@ -436,22 +465,35 @@ footer a {
   pointer-events: auto;
 }
 /* The name at the end is as large as the window allows with everything under it still in sight. */
-.live:not(.is-tall) #download {
-  --under: 536px;
+#download {
+  --room: 79svh - 430px;
 }
-.live.no-mac:not(.is-tall) #download {
-  --under: 330px;
+.no-mac #download {
+  --room: 100svh - 330px;
 }
-.live:not(.is-tall) #download .name {
-  font-size: min(20vw, max(96px, 100svh - var(--under)));
+#download .name {
+  font-size: min(20vw, max(72px, var(--room)));
 }
-@media (max-height: 780px) and (min-width: 721px) {
-  .first {
-    grid-template-columns: repeat(3, minmax(0, 200px));
-    margin-top: 6px;
+.is-tall #download .name {
+  font-size: min(33vw, 18vh);
+}
+.is-tall.no-mac #download .name {
+  font-size: min(33vw, 30vh);
+}
+@media (max-height: 800px) and (min-width: 721px) {
+  :root:not(.no-mac) #download {
+    --room: 79svh - 390px;
+    padding-top: 28px;
   }
-  .live:not(.is-tall) #download {
-    --under: 448px;
+  :root:not(.no-mac) #download .copy {
+    gap: 16px;
+  }
+  .first {
+    gap: 14px;
+  }
+  .first li p {
+    margin-top: 8px;
+    font-size: 0.9rem;
   }
 }
 
@@ -636,8 +678,21 @@ footer a {
   height: 320px;
 }
 @media (max-width: 720px) {
-  .first {
-    grid-template-columns: minmax(0, 320px);
+  .first ol {
+    grid-template-columns: minmax(0, 420px);
+  }
+  .first li {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 14px;
+    align-items: center;
+    text-align: left;
+  }
+  .first li p {
+    margin-top: 0;
+  }
+  .is-tall:not(.no-mac) #download .name {
+    font-size: min(33vw, max(64px, 54svh - 350px));
   }
 }
 
@@ -676,11 +731,8 @@ footer a {
   .live:not(.is-tall) #download .copy {
     gap: 12px;
   }
-  .live:not(.is-tall) #download {
-    --under: 372px;
-  }
-  .live.no-mac:not(.is-tall) #download {
-    --under: 258px;
+  .no-mac #download {
+    --room: 100svh - 258px;
   }
 }
 
